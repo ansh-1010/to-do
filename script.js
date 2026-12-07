@@ -6,6 +6,14 @@ let taskData = {};
 const tasks = document.querySelectorAll(".task");
 let draggedTask = null;
 
+const savedTheme = localStorage.getItem("theme");
+const systemPrefersDark = window.matchMedia(
+  "(prefers-color-scheme: dark)"
+).matches;
+
+document.documentElement.dataset.theme =
+  savedTheme || (systemPrefersDark ? "dark" : "light");
+
 function updateTaskCount() {
     columns.forEach((column) => {
         const tasksInColumn = column.querySelectorAll(".task");
@@ -128,3 +136,23 @@ modalTastButton.addEventListener("click", () => {
 
     modal.classList.remove("active");
 })
+
+const themeToggle = document.querySelector("#theme-toggle");
+
+function updateThemeButton() {
+  const isDark = document.documentElement.dataset.theme === "dark";
+
+  themeToggle.textContent = isDark ? "Light mode" : "Dark mode";
+  themeToggle.setAttribute("aria-pressed", String(isDark));
+}
+
+updateThemeButton();
+
+themeToggle.addEventListener("click", () => {
+  const currentTheme = document.documentElement.dataset.theme;
+  const nextTheme = currentTheme === "dark" ? "light" : "dark";
+
+  document.documentElement.dataset.theme = nextTheme;
+  localStorage.setItem("theme", nextTheme);
+  updateThemeButton();
+});
